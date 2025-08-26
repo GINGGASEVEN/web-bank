@@ -1,0 +1,2474 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank - Internet Banking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); }
+        .card-shadow { box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .animate-fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .balance-blur { filter: blur(4px); transition: filter 0.3s; }
+        .balance-blur.show { filter: blur(0px); }
+        
+        /* Login Animations */
+        .login-container { animation: slideInUp 0.8s ease-out; }
+        @keyframes slideInUp { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .logo-bounce { animation: logoBounce 2s ease-in-out infinite; }
+        @keyframes logoBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        
+        .input-focus { transition: all 0.3s ease; }
+        .input-focus:focus { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(59, 130, 246, 0.15); }
+        
+        .btn-hover { transition: all 0.3s ease; }
+        .btn-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        
+        .floating { animation: floating 3s ease-in-out infinite; }
+        @keyframes floating { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-20px); } }
+        
+        /* Balance Update Animation */
+        .balance-update { animation: balanceUpdate 0.5s ease-in-out; }
+        @keyframes balanceUpdate { 0% { transform: scale(1); } 50% { transform: scale(1.05); color: #10b981; } 100% { transform: scale(1); } }
+        
+        /* Success Animation */
+        .success-checkmark { animation: checkmark 0.6s ease-in-out; }
+        @keyframes checkmark { 0% { transform: scale(0) rotate(45deg); } 50% { transform: scale(1.2) rotate(45deg); } 100% { transform: scale(1) rotate(45deg); } }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Login Page -->
+    <div id="loginPage" class="min-h-screen gradient-bg flex items-center justify-center p-4">
+        <div class="login-container bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
+            <div class="text-center mb-8">
+                <div class="logo-bounce mb-4">
+                    <img src="https://via.placeholder.com/80x80/3b82f6/ffffff?text=SB" alt="SecureBank Logo" class="w-20 h-20 mx-auto rounded-full shadow-lg" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="w-20 h-20 mx-auto bg-blue-600 rounded-full flex items-center justify-center shadow-lg" style="display: none;">
+                        <span class="text-white font-bold text-2xl">SB</span>
+                    </div>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">SecureBank</h1>
+                <p class="text-gray-600">Internet Banking Login</p>
+            </div>
+            
+            <form onsubmit="handleLogin(event)" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                    <input type="text" id="loginUsername" placeholder="Masukkan username" class="input-focus w-full p-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                    <div class="relative">
+                        <input type="password" id="loginPassword" placeholder="Masukkan password" class="input-focus w-full p-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none pr-12" required>
+                        <button type="button" onclick="togglePassword()" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700">
+                            <svg id="eyeIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-hover w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-4 px-6 rounded-xl transition-all duration-300">
+                    <span id="loginBtnText">Masuk</span>
+                    <div id="loginSpinner" class="hidden inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin ml-2"></div>
+                </button>
+            </form>
+            
+            <div class="mt-6 text-center">
+                <a href="#" class="text-blue-600 hover:text-blue-700 text-sm">Lupa Password?</a>
+            </div>
+            
+            <div class="mt-8 p-4 bg-blue-50 rounded-xl">
+                <p class="text-sm text-blue-800 font-medium mb-2">Demo Login:</p>
+                <p class="text-xs text-blue-600">Username: demo</p>
+                <p class="text-xs text-blue-600">Password: 123456</p>
+            </div>
+        </div>
+        
+        <!-- Floating Elements -->
+        <div class="floating absolute top-20 left-10 w-16 h-16 bg-white bg-opacity-20 rounded-full hidden lg:block"></div>
+        <div class="floating absolute bottom-20 right-10 w-12 h-12 bg-white bg-opacity-20 rounded-full hidden lg:block" style="animation-delay: 1s;"></div>
+        <div class="floating absolute top-1/2 left-20 w-8 h-8 bg-white bg-opacity-20 rounded-full hidden lg:block" style="animation-delay: 2s;"></div>
+    </div>
+
+    <!-- Main App (Hidden initially) -->
+    <div id="mainApp" class="hidden">
+        <!-- Header -->
+        <header class="gradient-bg text-white shadow-lg">
+            <div class="container mx-auto px-4 py-4">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center space-x-3">
+                        <img src="https://via.placeholder.com/40x40/ffffff/3b82f6?text=SB" alt="SecureBank Logo" class="w-10 h-10 rounded-full" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center" style="display: none;">
+                            <span class="text-blue-600 font-bold text-lg">SB</span>
+                        </div>
+                        <h1 class="text-2xl font-bold">SecureBank</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2">
+                            <img src="https://via.placeholder.com/32x32/ffffff/3b82f6?text=AW" alt="Profile" class="w-8 h-8 rounded-full" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center text-xs font-bold text-blue-600" style="display: none;">AW</div>
+                            <span class="hidden md:block">Selamat datang, <strong id="userName">Ahmad Wijaya</strong></span>
+                        </div>
+                        <button onclick="logout()" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg transition-colors">
+                            Keluar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md sticky top-0 z-40">
+        <div class="container mx-auto px-4">
+            <div class="flex space-x-8 overflow-x-auto">
+                <button onclick="showSection('dashboard')" class="nav-btn py-4 px-6 border-b-2 border-blue-500 text-blue-600 font-medium whitespace-nowrap">
+                    Dashboard
+                </button>
+                <button onclick="showSection('transfer')" class="nav-btn py-4 px-6 border-b-2 border-transparent hover:border-blue-500 hover:text-blue-600 transition-colors whitespace-nowrap">
+                    Transfer
+                </button>
+                <button onclick="showSection('history')" class="nav-btn py-4 px-6 border-b-2 border-transparent hover:border-blue-500 hover:text-blue-600 transition-colors whitespace-nowrap">
+                    Riwayat
+                </button>
+                <button onclick="showSection('bills')" class="nav-btn py-4 px-6 border-b-2 border-transparent hover:border-blue-500 hover:text-blue-600 transition-colors whitespace-nowrap">
+                    Tagihan
+                </button>
+                <button onclick="showSection('cards')" class="nav-btn py-4 px-6 border-b-2 border-transparent hover:border-blue-500 hover:text-blue-600 transition-colors whitespace-nowrap">
+                    Kartu
+                </button>
+                <button onclick="showSection('ewallet')" class="nav-btn py-4 px-6 border-b-2 border-transparent hover:border-blue-500 hover:text-blue-600 transition-colors whitespace-nowrap">
+                    E-Wallet
+                </button>
+                <button onclick="showSection('qris')" class="nav-btn py-4 px-6 border-b-2 border-transparent hover:border-blue-500 hover:text-blue-600 transition-colors whitespace-nowrap">
+                    QRIS
+                </button>
+                <button onclick="showSection('member')" class="nav-btn py-4 px-6 border-b-2 border-transparent hover:border-blue-500 hover:text-blue-600 transition-colors whitespace-nowrap">
+                    Member
+                </button>
+                <button onclick="showSection('profile')" class="nav-btn py-4 px-6 border-b-2 border-transparent hover:border-blue-500 hover:text-blue-600 transition-colors whitespace-nowrap">
+                    Profil
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="section animate-fade-in">
+            <!-- Account Balance Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <div class="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-6 rounded-xl card-shadow">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <p class="text-blue-100 text-sm">Rekening Utama</p>
+                            <p class="text-xs text-blue-200">1234-5678-9012</p>
+                        </div>
+                        <button onclick="toggleBalance('main')" class="text-blue-200 hover:text-white">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+                                <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="balance-display balance-blur" id="balance-main">
+                        <p class="text-3xl font-bold">Rp 125.750.000</p>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-green-600 to-green-700 text-white p-6 rounded-xl card-shadow">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <p class="text-green-100 text-sm">Tabungan</p>
+                            <p class="text-xs text-green-200">1234-5678-9013</p>
+                        </div>
+                        <button onclick="toggleBalance('savings')" class="text-green-200 hover:text-white">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+                                <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="balance-display balance-blur" id="balance-savings">
+                        <p class="text-3xl font-bold">Rp 45.250.000</p>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-purple-600 to-purple-700 text-white p-6 rounded-xl card-shadow">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <p class="text-purple-100 text-sm">Deposito</p>
+                            <p class="text-xs text-purple-200">1234-5678-9014</p>
+                        </div>
+                        <button onclick="toggleBalance('deposit')" class="text-purple-200 hover:text-white">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+                                <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="balance-display balance-blur" id="balance-deposit">
+                        <p class="text-3xl font-bold">Rp 500.000.000</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="bg-white rounded-xl p-6 card-shadow mb-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-semibold">Aksi Cepat</h2>
+                    <button onclick="simulateReceiveTransfer()" class="bg-green-600 hover:bg-green-700 text-white text-sm px-4 py-2 rounded-lg transition-colors">
+                        💰 Demo: Terima Transfer
+                    </button>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <button onclick="showSection('transfer')" class="flex flex-col items-center p-4 rounded-lg hover:bg-blue-50 transition-colors">
+                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-2">
+                            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                            </svg>
+                        </div>
+                        <span class="text-sm font-medium">Transfer</span>
+                    </button>
+                    <button onclick="showSection('bills')" class="flex flex-col items-center p-4 rounded-lg hover:bg-green-50 transition-colors">
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mb-2">
+                            <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                        </div>
+                        <span class="text-sm font-medium">Bayar Tagihan</span>
+                    </button>
+                    <button onclick="showTopUp()" class="flex flex-col items-center p-4 rounded-lg hover:bg-yellow-50 transition-colors">
+                        <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center mb-2">
+                            <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+                        <span class="text-sm font-medium">Isi Pulsa</span>
+                    </button>
+                    <button onclick="showSection('ewallet')" class="flex flex-col items-center p-4 rounded-lg hover:bg-purple-50 transition-colors">
+                        <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mb-2">
+                            <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                            </svg>
+                        </div>
+                        <span class="text-sm font-medium">E-Wallet</span>
+                    </button>
+                    <button onclick="showSection('qris')" class="flex flex-col items-center p-4 rounded-lg hover:bg-indigo-50 transition-colors">
+                        <div class="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center mb-2">
+                            <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+                            </svg>
+                        </div>
+                        <span class="text-sm font-medium">QRIS</span>
+                    </button>
+                    <button onclick="showSection('member')" class="flex flex-col items-center p-4 rounded-lg hover:bg-pink-50 transition-colors">
+                        <div class="w-12 h-12 bg-pink-100 rounded-full flex items-center justify-center mb-2">
+                            <svg class="w-6 h-6 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                        </div>
+                        <span class="text-sm font-medium">Member</span>
+                    </button>
+                    <button onclick="showBarcode()" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50 transition-colors">
+                        <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-2">
+                            <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v4a1 1 0 001 1h3m0-5v5m0-5V6a1 1 0 011-1h2m8 0h2a1 1 0 011 1v1m0 5v4a1 1 0 01-1 1h-3m0-5v5m0-5h-2m-8 0H6m8 0h2m-2 0v5"/>
+                            </svg>
+                        </div>
+                        <span class="text-sm font-medium">Barcode</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="bg-white rounded-xl p-6 card-shadow">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-semibold">Transaksi Terbaru</h2>
+                    <button onclick="showSection('history')" class="text-blue-600 hover:text-blue-700 text-sm font-medium">
+                        Lihat Semua
+                    </button>
+                </div>
+                <div id="recentTransactions" class="space-y-4">
+                    <!-- Transactions will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Transfer Section -->
+        <div id="transfer" class="section hidden animate-fade-in">
+            <div class="bg-white rounded-xl p-6 card-shadow">
+                <h2 class="text-2xl font-semibold mb-6">Transfer Dana</h2>
+                <form onsubmit="processTransfer(event)" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Dari Rekening</label>
+                            <select class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                <option>Rekening Utama - 1234-5678-9012 (Rp 125.750.000)</option>
+                                <option>Tabungan - 1234-5678-9013 (Rp 45.250.000)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Bank Tujuan</label>
+                            <select id="destinationBank" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                                <option value="">Pilih Bank Tujuan</option>
+                                <option value="bca">BCA - Bank Central Asia</option>
+                                <option value="mandiri">Bank Mandiri</option>
+                                <option value="bni">BNI - Bank Negara Indonesia</option>
+                                <option value="bri">BRI - Bank Rakyat Indonesia</option>
+                                <option value="cimb">CIMB Niaga</option>
+                                <option value="danamon">Bank Danamon</option>
+                                <option value="permata">Bank Permata</option>
+                                <option value="maybank">Maybank Indonesia</option>
+                                <option value="ocbc">OCBC NISP</option>
+                                <option value="panin">Panin Bank</option>
+                                <option value="btpn">BTPN</option>
+                                <option value="mega">Bank Mega</option>
+                                <option value="bukopin">Bank Bukopin</option>
+                                <option value="bsi">BSI - Bank Syariah Indonesia</option>
+                                <option value="muamalat">Bank Muamalat</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Ke Rekening</label>
+                            <input type="text" id="toAccount" placeholder="Nomor rekening tujuan" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nama Penerima</label>
+                        <input type="text" id="recipientName" placeholder="Nama penerima" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Jumlah Transfer</label>
+                            <input type="number" id="transferAmount" placeholder="0" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Biaya Admin</label>
+                            <input type="text" value="Rp 2.500" class="w-full p-3 border border-gray-300 rounded-lg bg-gray-50" readonly>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Catatan (Opsional)</label>
+                        <textarea id="transferNote" placeholder="Catatan transfer" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                        Proses Transfer
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- History Section -->
+        <div id="history" class="section hidden animate-fade-in">
+            <div class="bg-white rounded-xl p-6 card-shadow">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 space-y-4 md:space-y-0">
+                    <h2 class="text-2xl font-semibold">Riwayat Transaksi</h2>
+                    <div class="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-4">
+                        <select class="p-2 border border-gray-300 rounded-lg">
+                            <option>Semua Rekening</option>
+                            <option>Rekening Utama</option>
+                            <option>Tabungan</option>
+                        </select>
+                        <select class="p-2 border border-gray-300 rounded-lg">
+                            <option>30 Hari Terakhir</option>
+                            <option>7 Hari Terakhir</option>
+                            <option>3 Bulan Terakhir</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="transactionHistory" class="space-y-4">
+                    <!-- Transaction history will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Bills Section -->
+        <div id="bills" class="section hidden animate-fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <h2 class="text-xl font-semibold mb-6">Bayar Tagihan</h2>
+                    <form onsubmit="processBillPayment(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Jenis Tagihan</label>
+                            <select id="billType" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                <option value="electricity">Listrik PLN</option>
+                                <option value="water">Air PDAM</option>
+                                <option value="internet">Internet</option>
+                                <option value="phone">Telepon</option>
+                                <option value="insurance">Asuransi</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nomor Pelanggan</label>
+                            <input type="text" id="customerNumber" placeholder="Masukkan nomor pelanggan" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                        </div>
+                        <button type="button" onclick="checkBill()" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                            Cek Tagihan
+                        </button>
+                        <div id="billDetails" class="hidden mt-4 p-4 bg-gray-50 rounded-lg">
+                            <h3 class="font-semibold mb-2">Detail Tagihan</h3>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span>Nama:</span>
+                                    <span id="billName">Ahmad Wijaya</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Periode:</span>
+                                    <span id="billPeriod">Desember 2024</span>
+                                </div>
+                                <div class="flex justify-between font-semibold">
+                                    <span>Total Tagihan:</span>
+                                    <span id="billAmount">Rp 450.000</span>
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
+                                Bayar Sekarang
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <h2 class="text-xl font-semibold mb-6">Isi Pulsa & Paket Data</h2>
+                    <form onsubmit="processTopUp(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Provider</label>
+                            <select id="provider" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                <option value="telkomsel">Telkomsel</option>
+                                <option value="indosat">Indosat</option>
+                                <option value="xl">XL</option>
+                                <option value="tri">3 (Tri)</option>
+                                <option value="smartfren">Smartfren</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nomor Telepon</label>
+                            <input type="tel" id="phoneNumber" placeholder="08xxxxxxxxxx" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nominal</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" onclick="selectAmount(10000)" class="amount-btn p-2 border border-gray-300 rounded-lg hover:bg-blue-50 hover:border-blue-500 transition-colors">Rp 10.000</button>
+                                <button type="button" onclick="selectAmount(25000)" class="amount-btn p-2 border border-gray-300 rounded-lg hover:bg-blue-50 hover:border-blue-500 transition-colors">Rp 25.000</button>
+                                <button type="button" onclick="selectAmount(50000)" class="amount-btn p-2 border border-gray-300 rounded-lg hover:bg-blue-50 hover:border-blue-500 transition-colors">Rp 50.000</button>
+                                <button type="button" onclick="selectAmount(100000)" class="amount-btn p-2 border border-gray-300 rounded-lg hover:bg-blue-50 hover:border-blue-500 transition-colors">Rp 100.000</button>
+                                <button type="button" onclick="selectAmount(150000)" class="amount-btn p-2 border border-gray-300 rounded-lg hover:bg-blue-50 hover:border-blue-500 transition-colors">Rp 150.000</button>
+                                <button type="button" onclick="selectAmount(200000)" class="amount-btn p-2 border border-gray-300 rounded-lg hover:bg-blue-50 hover:border-blue-500 transition-colors">Rp 200.000</button>
+                            </div>
+                            <input type="number" id="customAmount" placeholder="Atau masukkan nominal lain" class="w-full mt-2 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <button type="submit" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                            Isi Pulsa
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cards Section -->
+        <div id="cards" class="section hidden animate-fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Credit Card -->
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <h2 class="text-xl font-semibold mb-6">Kartu Kredit</h2>
+                    <div class="bg-gradient-to-r from-gray-800 to-gray-900 text-white p-6 rounded-xl mb-6">
+                        <div class="flex justify-between items-start mb-8">
+                            <div>
+                                <p class="text-gray-300 text-sm">SecureBank</p>
+                                <p class="text-xs text-gray-400">PLATINUM</p>
+                            </div>
+                            <div class="w-12 h-8 bg-yellow-400 rounded"></div>
+                        </div>
+                        <div class="mb-6">
+                            <p class="text-2xl font-mono tracking-wider">4532 1234 5678 9012</p>
+                        </div>
+                        <div class="flex justify-between">
+                            <div>
+                                <p class="text-gray-400 text-xs">VALID THRU</p>
+                                <p class="text-sm">12/28</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-400 text-xs">CARDHOLDER</p>
+                                <p class="text-sm">AHMAD WIJAYA</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Limit Kredit:</span>
+                            <span class="font-semibold">Rp 50.000.000</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Sisa Limit:</span>
+                            <span class="font-semibold text-green-600">Rp 35.750.000</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Tagihan Bulan Ini:</span>
+                            <span class="font-semibold text-red-600">Rp 14.250.000</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Jatuh Tempo:</span>
+                            <span class="font-semibold">25 Januari 2025</span>
+                        </div>
+                    </div>
+                    <button onclick="payCredit()" class="w-full mt-6 bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                        Bayar Tagihan Kartu Kredit
+                    </button>
+                </div>
+
+                <!-- Debit Card -->
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <h2 class="text-xl font-semibold mb-6">Kartu Debit</h2>
+                    <div class="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-6 rounded-xl mb-6">
+                        <div class="flex justify-between items-start mb-8">
+                            <div>
+                                <p class="text-blue-100 text-sm">SecureBank</p>
+                                <p class="text-xs text-blue-200">GOLD</p>
+                            </div>
+                            <div class="w-12 h-8 bg-white rounded flex items-center justify-center">
+                                <span class="text-blue-600 text-xs font-bold">VISA</span>
+                            </div>
+                        </div>
+                        <div class="mb-6">
+                            <p class="text-2xl font-mono tracking-wider">4532 1234 5678 9012</p>
+                        </div>
+                        <div class="flex justify-between">
+                            <div>
+                                <p class="text-blue-200 text-xs">VALID THRU</p>
+                                <p class="text-sm">08/27</p>
+                            </div>
+                            <div>
+                                <p class="text-blue-200 text-xs">CARDHOLDER</p>
+                                <p class="text-sm">AHMAD WIJAYA</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Status Kartu:</span>
+                            <span class="font-semibold text-green-600">Aktif</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Limit Harian:</span>
+                            <span class="font-semibold">Rp 25.000.000</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Transaksi Hari Ini:</span>
+                            <span class="font-semibold">Rp 2.750.000</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Sisa Limit:</span>
+                            <span class="font-semibold text-green-600">Rp 22.250.000</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 mt-6">
+                        <button onclick="blockCard()" class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
+                            Blokir Kartu
+                        </button>
+                        <button onclick="changePin()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
+                            Ubah PIN
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- E-Wallet Section -->
+        <div id="ewallet" class="section hidden animate-fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <h2 class="text-xl font-semibold mb-6">Top Up E-Wallet</h2>
+                    <form onsubmit="processEwalletTopup(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Pilih E-Wallet</label>
+                            <select id="ewalletProvider" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                <option value="gopay">GoPay</option>
+                                <option value="ovo">OVO</option>
+                                <option value="dana">DANA</option>
+                                <option value="shopeepay">ShopeePay</option>
+                                <option value="linkaja">LinkAja</option>
+                                <option value="jenius">Jenius Pay</option>
+                                <option value="sakuku">SakuKu BCA</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nomor HP/Email</label>
+                            <input type="text" id="ewalletAccount" placeholder="Masukkan nomor HP atau email" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nominal Top Up</label>
+                            <div class="grid grid-cols-3 gap-2 mb-3">
+                                <button type="button" onclick="selectEwalletAmount(20000)" class="ewallet-amount-btn p-2 border border-gray-300 rounded-lg hover:bg-blue-50 hover:border-blue-500 transition-colors">Rp 20.000</button>
+                                <button type="button" onclick="selectEwalletAmount(50000)" class="ewallet-amount-btn p-2 border border-gray-300 rounded-lg hover:bg-blue-50 hover:border-blue-500 transition-colors">Rp 50.000</button>
+                                <button type="button" onclick="selectEwalletAmount(100000)" class="ewallet-amount-btn p-2 border border-gray-300 rounded-lg hover:bg-blue-50 hover:border-blue-500 transition-colors">Rp 100.000</button>
+                                <button type="button" onclick="selectEwalletAmount(200000)" class="ewallet-amount-btn p-2 border border-gray-300 rounded-lg hover:bg-blue-50 hover:border-blue-500 transition-colors">Rp 200.000</button>
+                                <button type="button" onclick="selectEwalletAmount(500000)" class="ewallet-amount-btn p-2 border border-gray-300 rounded-lg hover:bg-blue-50 hover:border-blue-500 transition-colors">Rp 500.000</button>
+                                <button type="button" onclick="selectEwalletAmount(1000000)" class="ewallet-amount-btn p-2 border border-gray-300 rounded-lg hover:bg-blue-50 hover:border-blue-500 transition-colors">Rp 1.000.000</button>
+                            </div>
+                            <input type="number" id="customEwalletAmount" placeholder="Atau masukkan nominal lain" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div class="p-3 bg-yellow-50 rounded-lg">
+                            <p class="text-sm text-yellow-800">💡 <strong>Biaya Admin:</strong> Rp 1.500 per transaksi</p>
+                        </div>
+                        <button type="submit" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                            Top Up E-Wallet
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <h2 class="text-xl font-semibold mb-6">Riwayat Top Up E-Wallet</h2>
+                    <div id="ewalletHistory" class="space-y-4">
+                        <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                                    <span class="text-green-600 font-bold text-sm">GP</span>
+                                </div>
+                                <div>
+                                    <p class="font-medium">Top Up GoPay</p>
+                                    <p class="text-sm text-gray-500">081234567890</p>
+                                    <p class="text-xs text-gray-400">14 Des 2024, 15:30</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-semibold text-red-600">-Rp 101.500</p>
+                                <p class="text-xs text-green-600">Berhasil</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                                    <span class="text-purple-600 font-bold text-sm">OV</span>
+                                </div>
+                                <div>
+                                    <p class="font-medium">Top Up OVO</p>
+                                    <p class="text-sm text-gray-500">081234567890</p>
+                                    <p class="text-xs text-gray-400">13 Des 2024, 10:15</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-semibold text-red-600">-Rp 51.500</p>
+                                <p class="text-xs text-green-600">Berhasil</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- QRIS Section -->
+        <div id="qris" class="section hidden animate-fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <h2 class="text-xl font-semibold mb-6">Bayar dengan QRIS</h2>
+                    <div class="text-center mb-6">
+                        <div class="w-64 h-64 mx-auto mb-4 bg-gray-100 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300">
+                            <div class="text-center">
+                                <svg class="w-16 h-16 text-gray-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                                <p class="text-gray-500 text-sm">Klik untuk scan QRIS</p>
+                            </div>
+                        </div>
+                        <button onclick="scanQRIS()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                            📷 Scan QRIS
+                        </button>
+                    </div>
+                    
+                    <div class="border-t pt-6">
+                        <h3 class="font-semibold mb-4">Atau Masukkan Kode Manual</h3>
+                        <form onsubmit="processQRISPayment(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Kode QRIS</label>
+                                <input type="text" id="qrisCode" placeholder="Masukkan kode QRIS" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Jumlah Pembayaran</label>
+                                <input type="number" id="qrisAmount" placeholder="Masukkan jumlah" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                            </div>
+                            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                                Bayar QRIS
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <h2 class="text-xl font-semibold mb-6">QR Code Saya</h2>
+                    <div class="text-center mb-6">
+                        <div class="w-48 h-48 mx-auto mb-4 bg-white border-2 border-gray-200 rounded-lg flex items-center justify-center">
+                            <svg class="w-40 h-40" viewBox="0 0 200 200">
+                                <!-- QR Code Pattern -->
+                                <rect x="10" y="10" width="30" height="30" fill="#000"/>
+                                <rect x="50" y="10" width="10" height="10" fill="#000"/>
+                                <rect x="70" y="10" width="10" height="10" fill="#000"/>
+                                <rect x="90" y="10" width="10" height="10" fill="#000"/>
+                                <rect x="110" y="10" width="10" height="10" fill="#000"/>
+                                <rect x="130" y="10" width="10" height="10" fill="#000"/>
+                                <rect x="160" y="10" width="30" height="30" fill="#000"/>
+                                
+                                <rect x="10" y="50" width="10" height="10" fill="#000"/>
+                                <rect x="30" y="50" width="10" height="10" fill="#000"/>
+                                <rect x="50" y="50" width="10" height="10" fill="#000"/>
+                                <rect x="90" y="50" width="10" height="10" fill="#000"/>
+                                <rect x="130" y="50" width="10" height="10" fill="#000"/>
+                                <rect x="160" y="50" width="10" height="10" fill="#000"/>
+                                <rect x="180" y="50" width="10" height="10" fill="#000"/>
+                                
+                                <rect x="10" y="70" width="10" height="10" fill="#000"/>
+                                <rect x="30" y="70" width="10" height="10" fill="#000"/>
+                                <rect x="70" y="70" width="10" height="10" fill="#000"/>
+                                <rect x="110" y="70" width="10" height="10" fill="#000"/>
+                                <rect x="150" y="70" width="10" height="10" fill="#000"/>
+                                <rect x="160" y="70" width="10" height="10" fill="#000"/>
+                                <rect x="180" y="70" width="10" height="10" fill="#000"/>
+                                
+                                <rect x="10" y="90" width="10" height="10" fill="#000"/>
+                                <rect x="30" y="90" width="10" height="10" fill="#000"/>
+                                <rect x="50" y="90" width="10" height="10" fill="#000"/>
+                                <rect x="90" y="90" width="10" height="10" fill="#000"/>
+                                <rect x="130" y="90" width="10" height="10" fill="#000"/>
+                                <rect x="160" y="90" width="10" height="10" fill="#000"/>
+                                <rect x="180" y="90" width="10" height="10" fill="#000"/>
+                                
+                                <rect x="10" y="110" width="10" height="10" fill="#000"/>
+                                <rect x="50" y="110" width="10" height="10" fill="#000"/>
+                                <rect x="70" y="110" width="10" height="10" fill="#000"/>
+                                <rect x="110" y="110" width="10" height="10" fill="#000"/>
+                                <rect x="150" y="110" width="10" height="10" fill="#000"/>
+                                <rect x="180" y="110" width="10" height="10" fill="#000"/>
+                                
+                                <rect x="10" y="130" width="10" height="10" fill="#000"/>
+                                <rect x="30" y="130" width="10" height="10" fill="#000"/>
+                                <rect x="70" y="130" width="10" height="10" fill="#000"/>
+                                <rect x="90" y="130" width="10" height="10" fill="#000"/>
+                                <rect x="130" y="130" width="10" height="10" fill="#000"/>
+                                <rect x="160" y="130" width="10" height="10" fill="#000"/>
+                                
+                                <rect x="10" y="160" width="30" height="30" fill="#000"/>
+                                <rect x="50" y="160" width="10" height="10" fill="#000"/>
+                                <rect x="90" y="160" width="10" height="10" fill="#000"/>
+                                <rect x="110" y="160" width="10" height="10" fill="#000"/>
+                                <rect x="130" y="160" width="10" height="10" fill="#000"/>
+                                <rect x="150" y="160" width="10" height="10" fill="#000"/>
+                                <rect x="170" y="160" width="10" height="10" fill="#000"/>
+                                
+                                <!-- Corner squares -->
+                                <rect x="15" y="15" width="20" height="20" fill="#fff"/>
+                                <rect x="20" y="20" width="10" height="10" fill="#000"/>
+                                <rect x="165" y="15" width="20" height="20" fill="#fff"/>
+                                <rect x="170" y="20" width="10" height="10" fill="#000"/>
+                                <rect x="15" y="165" width="20" height="20" fill="#fff"/>
+                                <rect x="20" y="170" width="10" height="10" fill="#000"/>
+                            </svg>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-4">Scan QR Code ini untuk transfer ke rekening Anda</p>
+                        <div class="space-y-2 text-sm" id="qrisUserInfo">
+                            <p><strong>Nama:</strong> <span id="qrisUserName">Ahmad Wijaya</span></p>
+                            <p><strong>Bank:</strong> SecureBank</p>
+                            <p><strong>Rekening:</strong> 1234-5678-9012</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <button onclick="shareQR()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
+                            📤 Bagikan QR Code
+                        </button>
+                        <button onclick="downloadQR()" class="w-full bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
+                            💾 Download QR Code
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Member Section -->
+        <div id="member" class="section hidden animate-fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <h2 class="text-xl font-semibold mb-6">Pembayaran Member</h2>
+                    <form onsubmit="processMemberPayment(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Pilih Merchant</label>
+                            <select id="memberMerchant" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onchange="updateMemberInfo()">
+                                <option value="">Pilih Merchant</option>
+                                <option value="alfamart">Alfamart</option>
+                                <option value="indomaret">Indomaret</option>
+                                <option value="hypermart">Hypermart</option>
+                                <option value="carrefour">Carrefour</option>
+                                <option value="lottemart">Lotte Mart</option>
+                                <option value="ranch_market">Ranch Market</option>
+                                <option value="farmers_market">Farmers Market</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nomor Member/Kartu</label>
+                            <input type="text" id="memberNumber" placeholder="Masukkan nomor member" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Jumlah Top Up</label>
+                            <div class="grid grid-cols-3 gap-2 mb-3">
+                                <button type="button" onclick="selectMemberAmount(50000)" class="member-amount-btn p-2 border border-gray-300 rounded-lg hover:bg-pink-50 hover:border-pink-500 transition-colors">Rp 50.000</button>
+                                <button type="button" onclick="selectMemberAmount(100000)" class="member-amount-btn p-2 border border-gray-300 rounded-lg hover:bg-pink-50 hover:border-pink-500 transition-colors">Rp 100.000</button>
+                                <button type="button" onclick="selectMemberAmount(200000)" class="member-amount-btn p-2 border border-gray-300 rounded-lg hover:bg-pink-50 hover:border-pink-500 transition-colors">Rp 200.000</button>
+                                <button type="button" onclick="selectMemberAmount(500000)" class="member-amount-btn p-2 border border-gray-300 rounded-lg hover:bg-pink-50 hover:border-pink-500 transition-colors">Rp 500.000</button>
+                                <button type="button" onclick="selectMemberAmount(1000000)" class="member-amount-btn p-2 border border-gray-300 rounded-lg hover:bg-pink-50 hover:border-pink-500 transition-colors">Rp 1.000.000</button>
+                                <button type="button" onclick="selectMemberAmount(2000000)" class="member-amount-btn p-2 border border-gray-300 rounded-lg hover:bg-pink-50 hover:border-pink-500 transition-colors">Rp 2.000.000</button>
+                            </div>
+                            <input type="number" id="customMemberAmount" placeholder="Atau masukkan nominal lain" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div id="memberInfo" class="hidden p-4 bg-gray-50 rounded-lg">
+                            <h3 class="font-semibold mb-2">Informasi Member</h3>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span>Merchant:</span>
+                                    <span id="merchantName">-</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Biaya Admin:</span>
+                                    <span id="memberAdminFee">Rp 2.500</span>
+                                </div>
+                                <div class="flex justify-between font-semibold">
+                                    <span>Total Bayar:</span>
+                                    <span id="memberTotal">-</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-pink-600 hover:bg-pink-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                            Top Up Member
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <h2 class="text-xl font-semibold mb-6">Kartu Member Saya</h2>
+                    <div class="space-y-4">
+                        <!-- Alfamart Card -->
+                        <div class="bg-gradient-to-r from-red-500 to-red-600 text-white p-4 rounded-lg">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h3 class="font-bold text-lg">ALFAMART</h3>
+                                    <p class="text-red-100 text-sm">Member Card</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-red-100 text-xs">Saldo</p>
+                                    <p class="font-bold">Rp 125.000</p>
+                                </div>
+                            </div>
+                            <p class="font-mono text-lg tracking-wider">1234 5678 9012</p>
+                            <p class="text-red-100 text-sm mt-2">Ahmad Wijaya</p>
+                        </div>
+
+                        <!-- Indomaret Card -->
+                        <div class="bg-gradient-to-r from-blue-500 to-blue-600 text-white p-4 rounded-lg">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h3 class="font-bold text-lg">INDOMARET</h3>
+                                    <p class="text-blue-100 text-sm">Member Card</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-blue-100 text-xs">Saldo</p>
+                                    <p class="font-bold">Rp 75.000</p>
+                                </div>
+                            </div>
+                            <p class="font-mono text-lg tracking-wider">9876 5432 1098</p>
+                            <p class="text-blue-100 text-sm mt-2">Ahmad Wijaya</p>
+                        </div>
+
+                        <!-- Hypermart Card -->
+                        <div class="bg-gradient-to-r from-green-500 to-green-600 text-white p-4 rounded-lg">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <h3 class="font-bold text-lg">HYPERMART</h3>
+                                    <p class="text-green-100 text-sm">Member Card</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-green-100 text-xs">Saldo</p>
+                                    <p class="font-bold">Rp 250.000</p>
+                                </div>
+                            </div>
+                            <p class="font-mono text-lg tracking-wider">5555 4444 3333</p>
+                            <p class="text-green-100 text-sm mt-2">Ahmad Wijaya</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Section -->
+        <div id="profile" class="section hidden animate-fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Profile Picture Card -->
+                <div class="bg-white rounded-xl p-6 card-shadow text-center">
+                    <div class="mb-6">
+                        <div class="relative inline-block">
+                            <img src="https://via.placeholder.com/120x120/3b82f6/ffffff?text=AW" alt="Profile Picture" id="profileImage" class="w-30 h-30 rounded-full mx-auto shadow-lg" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="w-30 h-30 bg-blue-600 rounded-full flex items-center justify-center mx-auto shadow-lg" style="display: none;">
+                                <span class="text-white font-bold text-3xl">AW</span>
+                            </div>
+                            <button onclick="changeProfilePicture()" class="absolute bottom-0 right-0 bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-full shadow-lg transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">Ahmad Wijaya</h3>
+                    <p class="text-gray-600 mb-4">Premium Customer</p>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Customer ID:</span>
+                            <span class="font-medium">SB001234567</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Member Since:</span>
+                            <span class="font-medium">Jan 2020</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Status:</span>
+                            <span class="font-medium text-green-600">Aktif</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 bg-white rounded-xl p-6 card-shadow">
+                    <h2 class="text-xl font-semibold mb-6">Informasi Profil</h2>
+                    <form onsubmit="updateProfile(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Nama Depan</label>
+                                <input type="text" value="Ahmad" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Nama Belakang</label>
+                                <input type="text" value="Wijaya" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                            <input type="email" value="ahmad.wijaya@email.com" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Nomor Telepon</label>
+                                <input type="tel" value="081234567890" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Lahir</label>
+                                <input type="date" value="1985-05-15" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Alamat</label>
+                            <textarea class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" rows="3">Jl. Sudirman No. 123, Jakarta Pusat, DKI Jakarta 10220</textarea>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Pekerjaan</label>
+                                <input type="text" value="Software Engineer" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Penghasilan Bulanan</label>
+                                <select class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                    <option>Rp 10.000.000 - Rp 25.000.000</option>
+                                    <option>Rp 25.000.000 - Rp 50.000.000</option>
+                                    <option>Rp 50.000.000 - Rp 100.000.000</option>
+                                    <option>Di atas Rp 100.000.000</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                            Perbarui Profil
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 card-shadow">
+                    <h2 class="text-xl font-semibold mb-6">Keamanan</h2>
+                    <div class="space-y-6">
+                        <div class="border-b pb-4">
+                            <h3 class="font-medium mb-2">Ubah Password</h3>
+                            <button onclick="changePassword()" class="text-blue-600 hover:text-blue-700 text-sm">
+                                Klik untuk mengubah password
+                            </button>
+                        </div>
+                        <div class="border-b pb-4">
+                            <h3 class="font-medium mb-2">Autentikasi Dua Faktor</h3>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-gray-600">Status: Aktif</span>
+                                <button onclick="toggle2FA()" class="bg-green-600 hover:bg-green-700 text-white text-sm py-1 px-3 rounded transition-colors">
+                                    Kelola
+                                </button>
+                            </div>
+                        </div>
+                        <div class="border-b pb-4">
+                            <h3 class="font-medium mb-2">Notifikasi SMS</h3>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-gray-600">Transaksi & Keamanan</span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" checked class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                </label>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="font-medium mb-2">Riwayat Login</h3>
+                            <button onclick="showLoginHistory()" class="text-blue-600 hover:text-blue-700 text-sm">
+                                Lihat riwayat login terakhir
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <div id="modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-xl p-6 max-w-md w-full">
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentSection = 'dashboard';
+        let isLoggedIn = false;
+        let accountBalances = {
+            main: 125750000,
+            savings: 45250000,
+            deposit: 500000000
+        };
+        let transactions = [
+            { id: 1, type: 'transfer', description: 'Transfer ke Budi Santoso', amount: -500000, date: '2024-12-15 14:30', status: 'success' },
+            { id: 2, type: 'deposit', description: 'Setoran Tunai ATM', amount: 2000000, date: '2024-12-15 10:15', status: 'success' },
+            { id: 3, type: 'bill', description: 'Bayar Listrik PLN', amount: -450000, date: '2024-12-14 16:45', status: 'success' },
+            { id: 4, type: 'transfer', description: 'Transfer dari Sari Dewi', amount: 1500000, date: '2024-12-14 09:20', status: 'success' },
+            { id: 5, type: 'purchase', description: 'Belanja Online - Tokopedia', amount: -275000, date: '2024-12-13 20:15', status: 'success' },
+            { id: 6, type: 'topup', description: 'Isi Pulsa Telkomsel', amount: -50000, date: '2024-12-13 12:30', status: 'success' }
+        ];
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFromLocalStorage();
+            if (!isLoggedIn) {
+                showLoginPage();
+            } else {
+                showMainApp();
+            }
+        });
+
+        // Login functions
+        function showLoginPage() {
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('mainApp').classList.add('hidden');
+        }
+
+        function showMainApp() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            showSection('dashboard');
+            loadRecentTransactions();
+            loadTransactionHistory();
+            updateBalanceDisplay();
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            // Show loading
+            document.getElementById('loginBtnText').textContent = 'Memproses...';
+            document.getElementById('loginSpinner').classList.remove('hidden');
+            
+            // Simulate login process
+            setTimeout(() => {
+                if (username === 'demo' && password === '123456') {
+                    isLoggedIn = true;
+                    showMainApp();
+                } else {
+                    // Reset button
+                    document.getElementById('loginBtnText').textContent = 'Masuk';
+                    document.getElementById('loginSpinner').classList.add('hidden');
+                    
+                    showModal('Login Gagal', 'Username atau password salah. Gunakan demo/123456 untuk login.');
+                }
+            }, 1500);
+        }
+
+        function togglePassword() {
+            const passwordInput = document.getElementById('loginPassword');
+            const eyeIcon = document.getElementById('eyeIcon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.innerHTML = `
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"/>
+                `;
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.innerHTML = `
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                `;
+            }
+        }
+
+        // Update balance display
+        function updateBalanceDisplay() {
+            document.getElementById('balance-main').innerHTML = `<p class="text-3xl font-bold">${formatCurrency(accountBalances.main)}</p>`;
+            document.getElementById('balance-savings').innerHTML = `<p class="text-3xl font-bold">${formatCurrency(accountBalances.savings)}</p>`;
+            document.getElementById('balance-deposit').innerHTML = `<p class="text-3xl font-bold">${formatCurrency(accountBalances.deposit)}</p>`;
+        }
+
+        // Animate balance update
+        function animateBalanceUpdate(accountType, newBalance) {
+            const balanceElement = document.getElementById(`balance-${accountType}`);
+            balanceElement.classList.add('balance-update');
+            
+            setTimeout(() => {
+                accountBalances[accountType] = newBalance;
+                updateBalanceDisplay();
+                balanceElement.classList.remove('balance-update');
+            }, 250);
+        }
+
+        // Navigation functions
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName).classList.remove('hidden');
+            
+            // Update navigation
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('border-blue-500', 'text-blue-600');
+                btn.classList.add('border-transparent');
+            });
+            
+            event.target.classList.add('border-blue-500', 'text-blue-600');
+            event.target.classList.remove('border-transparent');
+            
+            currentSection = sectionName;
+        }
+
+        // Balance visibility toggle
+        function toggleBalance(accountType) {
+            const balanceElement = document.getElementById(`balance-${accountType}`);
+            balanceElement.classList.toggle('show');
+        }
+
+        // Load recent transactions
+        function loadRecentTransactions() {
+            const container = document.getElementById('recentTransactions');
+            const recentTransactions = transactions.slice(0, 5);
+            
+            container.innerHTML = recentTransactions.map(transaction => `
+                <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center ${getTransactionIconBg(transaction.type)}">
+                            ${getTransactionIcon(transaction.type)}
+                        </div>
+                        <div>
+                            <p class="font-medium">${transaction.description}</p>
+                            <p class="text-sm text-gray-500">${formatDate(transaction.date)}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-semibold ${transaction.amount > 0 ? 'text-green-600' : 'text-red-600'}">
+                            ${transaction.amount > 0 ? '+' : ''}${formatCurrency(transaction.amount)}
+                        </p>
+                        <p class="text-sm text-gray-500 capitalize">${transaction.status}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Load transaction history
+        function loadTransactionHistory() {
+            const container = document.getElementById('transactionHistory');
+            
+            container.innerHTML = transactions.map(transaction => `
+                <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center ${getTransactionIconBg(transaction.type)}">
+                            ${getTransactionIcon(transaction.type)}
+                        </div>
+                        <div>
+                            <p class="font-medium">${transaction.description}</p>
+                            <p class="text-sm text-gray-500">${formatDate(transaction.date)}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-semibold ${transaction.amount > 0 ? 'text-green-600' : 'text-red-600'}">
+                            ${transaction.amount > 0 ? '+' : ''}${formatCurrency(transaction.amount)}
+                        </p>
+                        <p class="text-sm text-gray-500 capitalize">${transaction.status}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Helper functions
+        function getTransactionIcon(type) {
+            const icons = {
+                transfer: '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>',
+                deposit: '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"/></svg>',
+                bill: '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>',
+                purchase: '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>',
+                topup: '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/></svg>'
+            };
+            return icons[type] || icons.transfer;
+        }
+
+        function getTransactionIconBg(type) {
+            const backgrounds = {
+                transfer: 'bg-blue-100 text-blue-600',
+                deposit: 'bg-green-100 text-green-600',
+                bill: 'bg-yellow-100 text-yellow-600',
+                purchase: 'bg-purple-100 text-purple-600',
+                topup: 'bg-orange-100 text-orange-600'
+            };
+            return backgrounds[type] || backgrounds.transfer;
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(Math.abs(amount));
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // Transfer functions
+        function processTransfer(event) {
+            event.preventDefault();
+            const amount = parseInt(document.getElementById('transferAmount').value);
+            const recipient = document.getElementById('recipientName').value;
+            const account = document.getElementById('toAccount').value;
+            const destinationBank = document.getElementById('destinationBank').value;
+            const fromAccount = document.querySelector('select').value;
+            
+            if (!destinationBank) {
+                showModal('Error', 'Pilih bank tujuan terlebih dahulu');
+                return;
+            }
+            
+            if (amount < 10000) {
+                showModal('Error', 'Minimum transfer adalah Rp 10.000');
+                return;
+            }
+            
+            // Different admin fees for different banks
+            let adminFee = 2500; // Default for same bank
+            if (destinationBank !== 'securebank') {
+                adminFee = 6500; // Higher fee for other banks
+            }
+            
+            const totalAmount = amount + adminFee;
+            
+            // Check if sufficient balance
+            if (accountBalances.main < totalAmount) {
+                showModal('Saldo Tidak Cukup', `Saldo Anda tidak mencukupi untuk transfer sebesar ${formatCurrency(amount)} + biaya admin ${formatCurrency(adminFee)}`);
+                return;
+            }
+            
+            // Deduct from main account
+            const newBalance = accountBalances.main - totalAmount;
+            animateBalanceUpdate('main', newBalance);
+            
+            // Get bank name for display
+            const bankNames = {
+                bca: 'BCA',
+                mandiri: 'Bank Mandiri',
+                bni: 'BNI',
+                bri: 'BRI',
+                cimb: 'CIMB Niaga',
+                danamon: 'Bank Danamon',
+                permata: 'Bank Permata',
+                maybank: 'Maybank Indonesia',
+                ocbc: 'OCBC NISP',
+                panin: 'Panin Bank',
+                btpn: 'BTPN',
+                mega: 'Bank Mega',
+                bukopin: 'Bank Bukopin',
+                bsi: 'BSI',
+                muamalat: 'Bank Muamalat'
+            };
+            
+            const bankName = bankNames[destinationBank] || 'Bank Lain';
+            
+            // Add new transaction
+            const newTransaction = {
+                id: transactions.length + 1,
+                type: 'transfer',
+                description: `Transfer ke ${recipient} (${bankName})`,
+                amount: -totalAmount,
+                date: new Date().toISOString(),
+                status: 'success'
+            };
+            
+            transactions.unshift(newTransaction);
+            loadRecentTransactions();
+            loadTransactionHistory();
+            saveToLocalStorage();
+            
+            // Show success modal with animation
+            showSuccessModal('Transfer Berhasil', `Transfer sebesar ${formatCurrency(amount)} ke ${recipient} di ${bankName} (${account}) telah berhasil diproses. Saldo Anda telah dikurangi ${formatCurrency(totalAmount)} (termasuk biaya admin ${formatCurrency(adminFee)}).`);
+            event.target.reset();
+        }
+
+        // Add money (simulate receiving transfer)
+        function simulateReceiveTransfer() {
+            const amount = 1000000; // Simulate receiving 1 million
+            const newBalance = accountBalances.main + amount;
+            animateBalanceUpdate('main', newBalance);
+            
+            const newTransaction = {
+                id: transactions.length + 1,
+                type: 'transfer',
+                description: 'Transfer dari Demo User',
+                amount: amount,
+                date: new Date().toISOString(),
+                status: 'success'
+            };
+            
+            transactions.unshift(newTransaction);
+            loadRecentTransactions();
+            loadTransactionHistory();
+            saveToLocalStorage();
+            
+            showSuccessModal('Transfer Diterima', `Anda menerima transfer sebesar ${formatCurrency(amount)} dari Demo User.`);
+        }
+
+        // Bill payment functions
+        function checkBill() {
+            const billType = document.getElementById('billType').value;
+            const customerNumber = document.getElementById('customerNumber').value;
+            
+            if (!customerNumber) {
+                showModal('Error', 'Masukkan nomor pelanggan terlebih dahulu');
+                return;
+            }
+            
+            // Simulate bill check
+            document.getElementById('billDetails').classList.remove('hidden');
+            
+            const billAmounts = {
+                electricity: 450000,
+                water: 125000,
+                internet: 299000,
+                phone: 89000,
+                insurance: 750000
+            };
+            
+            document.getElementById('billAmount').textContent = formatCurrency(billAmounts[billType]);
+        }
+
+        function processBillPayment(event) {
+            event.preventDefault();
+            const billType = document.getElementById('billType').value;
+            const amount = parseInt(document.getElementById('billAmount').textContent.replace(/[^\d]/g, ''));
+            
+            // Check if sufficient balance
+            if (accountBalances.main < amount) {
+                showModal('Saldo Tidak Cukup', `Saldo Anda tidak mencukupi untuk membayar tagihan sebesar ${formatCurrency(amount)}`);
+                return;
+            }
+            
+            const billNames = {
+                electricity: 'Listrik PLN',
+                water: 'Air PDAM',
+                internet: 'Internet',
+                phone: 'Telepon',
+                insurance: 'Asuransi'
+            };
+            
+            // Deduct from main account
+            const newBalance = accountBalances.main - amount;
+            animateBalanceUpdate('main', newBalance);
+            
+            const newTransaction = {
+                id: transactions.length + 1,
+                type: 'bill',
+                description: `Bayar ${billNames[billType]}`,
+                amount: -amount,
+                date: new Date().toISOString(),
+                status: 'success'
+            };
+            
+            transactions.unshift(newTransaction);
+            loadRecentTransactions();
+            loadTransactionHistory();
+            saveToLocalStorage();
+            
+            showSuccessModal('Pembayaran Berhasil', `Tagihan ${billNames[billType]} sebesar ${formatCurrency(amount)} telah berhasil dibayar. Saldo Anda telah dikurangi ${formatCurrency(amount)}.`);
+            document.getElementById('billDetails').classList.add('hidden');
+            event.target.reset();
+        }
+
+        // Top up functions
+        function selectAmount(amount) {
+            document.getElementById('customAmount').value = amount;
+            
+            // Update button styles
+            document.querySelectorAll('.amount-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-500', 'text-white', 'border-blue-500');
+                btn.classList.add('border-gray-300');
+            });
+            
+            event.target.classList.add('bg-blue-500', 'text-white', 'border-blue-500');
+            event.target.classList.remove('border-gray-300');
+        }
+
+        function processTopUp(event) {
+            event.preventDefault();
+            const provider = document.getElementById('provider').value;
+            const phoneNumber = document.getElementById('phoneNumber').value;
+            const amount = parseInt(document.getElementById('customAmount').value);
+            
+            if (!phoneNumber || !amount) {
+                showModal('Error', 'Lengkapi semua field terlebih dahulu');
+                return;
+            }
+            
+            if (amount < 5000) {
+                showModal('Error', 'Minimum isi pulsa adalah Rp 5.000');
+                return;
+            }
+            
+            // Check if sufficient balance
+            if (accountBalances.main < amount) {
+                showModal('Saldo Tidak Cukup', `Saldo Anda tidak mencukupi untuk isi pulsa sebesar ${formatCurrency(amount)}`);
+                return;
+            }
+            
+            // Deduct from main account
+            const newBalance = accountBalances.main - amount;
+            animateBalanceUpdate('main', newBalance);
+            
+            const newTransaction = {
+                id: transactions.length + 1,
+                type: 'topup',
+                description: `Isi Pulsa ${provider.charAt(0).toUpperCase() + provider.slice(1)} - ${phoneNumber}`,
+                amount: -amount,
+                date: new Date().toISOString(),
+                status: 'success'
+            };
+            
+            transactions.unshift(newTransaction);
+            loadRecentTransactions();
+            loadTransactionHistory();
+            saveToLocalStorage();
+            
+            showSuccessModal('Isi Pulsa Berhasil', `Pulsa sebesar ${formatCurrency(amount)} untuk nomor ${phoneNumber} telah berhasil diisi. Saldo Anda telah dikurangi ${formatCurrency(amount)}.`);
+            event.target.reset();
+        }
+
+        // Card functions
+        function payCredit() {
+            showModal('Bayar Kartu Kredit', `
+                <form onsubmit="processCreditPayment(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Jumlah Pembayaran</label>
+                        <input type="number" id="creditAmount" value="14250000" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                    </div>
+                    <div class="flex space-x-4">
+                        <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
+                            Bayar
+                        </button>
+                        <button type="button" onclick="closeModal()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 font-semibold py-2 px-4 rounded-lg transition-colors">
+                            Batal
+                        </button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function processCreditPayment(event) {
+            event.preventDefault();
+            const amount = parseInt(document.getElementById('creditAmount').value);
+            
+            const newTransaction = {
+                id: transactions.length + 1,
+                type: 'bill',
+                description: 'Bayar Kartu Kredit',
+                amount: -amount,
+                date: new Date().toISOString(),
+                status: 'success'
+            };
+            
+            transactions.unshift(newTransaction);
+            loadRecentTransactions();
+            loadTransactionHistory();
+            saveToLocalStorage();
+            
+            closeModal();
+            showModal('Pembayaran Berhasil', `Tagihan kartu kredit sebesar ${formatCurrency(amount)} telah berhasil dibayar.`);
+        }
+
+        function blockCard() {
+            showModal('Konfirmasi', `
+                <p class="mb-4">Apakah Anda yakin ingin memblokir kartu debit? Kartu yang diblokir tidak dapat digunakan untuk transaksi.</p>
+                <div class="flex space-x-4">
+                    <button onclick="confirmBlockCard()" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
+                        Ya, Blokir
+                    </button>
+                    <button onclick="closeModal()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 font-semibold py-2 px-4 rounded-lg transition-colors">
+                        Batal
+                    </button>
+                </div>
+            `);
+        }
+
+        function confirmBlockCard() {
+            closeModal();
+            showModal('Kartu Diblokir', 'Kartu debit Anda telah berhasil diblokir. Hubungi customer service untuk mengaktifkan kembali.');
+        }
+
+        function changePin() {
+            showModal('Ubah PIN Kartu', `
+                <form onsubmit="processChangePin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">PIN Lama</label>
+                        <input type="password" maxlength="6" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">PIN Baru</label>
+                        <input type="password" maxlength="6" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Konfirmasi PIN Baru</label>
+                        <input type="password" maxlength="6" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                    </div>
+                    <div class="flex space-x-4">
+                        <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
+                            Ubah PIN
+                        </button>
+                        <button type="button" onclick="closeModal()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 font-semibold py-2 px-4 rounded-lg transition-colors">
+                            Batal
+                        </button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function processChangePin(event) {
+            event.preventDefault();
+            closeModal();
+            showModal('PIN Berhasil Diubah', 'PIN kartu debit Anda telah berhasil diubah. Gunakan PIN baru untuk transaksi selanjutnya.');
+        }
+
+        // Profile functions
+        function updateProfile(event) {
+            event.preventDefault();
+            
+            // Get form data
+            const firstName = event.target.querySelector('input[type="text"]').value;
+            const lastName = event.target.querySelectorAll('input[type="text"]')[1].value;
+            const email = event.target.querySelector('input[type="email"]').value;
+            const phone = event.target.querySelector('input[type="tel"]').value;
+            const address = event.target.querySelector('textarea').value;
+            const job = event.target.querySelectorAll('input[type="text"]')[2].value;
+            const birthDate = event.target.querySelector('input[type="date"]').value;
+            
+            // Update user name in header
+            const userName = `${firstName} ${lastName}`;
+            document.getElementById('userName').textContent = userName;
+            
+            // Update all profile displays throughout the app
+            updateAllProfileDisplays({
+                firstName,
+                lastName,
+                fullName: userName,
+                email,
+                phone,
+                address,
+                job,
+                birthDate
+            });
+            
+            // Save to localStorage
+            saveToLocalStorage();
+            
+            showSuccessModal('Profil Diperbarui', 'Informasi profil Anda telah berhasil diperbarui dan tersinkronisasi di seluruh aplikasi.');
+        }
+
+        function updateAllProfileDisplays(profileData) {
+            // Update header name
+            document.getElementById('userName').textContent = profileData.fullName;
+            
+            // Update profile section name
+            const profileNameElement = document.querySelector('#profile h3');
+            if (profileNameElement) {
+                profileNameElement.textContent = profileData.fullName;
+            }
+            
+            // Update all card holder names
+            const cardHolderElements = document.querySelectorAll('[class*="CARDHOLDER"] + p, .text-sm:contains("AHMAD WIJAYA")');
+            cardHolderElements.forEach(element => {
+                if (element.textContent.includes('AHMAD WIJAYA') || element.textContent.includes('Ahmad Wijaya')) {
+                    element.textContent = profileData.fullName.toUpperCase();
+                }
+            });
+            
+            // Update credit card holder name
+            const creditCardHolder = document.querySelector('#cards .bg-gradient-to-r.from-gray-800 .text-sm');
+            if (creditCardHolder && creditCardHolder.textContent.includes('AHMAD WIJAYA')) {
+                creditCardHolder.textContent = profileData.fullName.toUpperCase();
+            }
+            
+            // Update debit card holder name
+            const debitCardHolder = document.querySelector('#cards .bg-gradient-to-r.from-blue-600 .text-sm');
+            if (debitCardHolder && debitCardHolder.textContent.includes('AHMAD WIJAYA')) {
+                debitCardHolder.textContent = profileData.fullName.toUpperCase();
+            }
+            
+            // Update member cards
+            const memberCards = document.querySelectorAll('#member .text-red-100.text-sm, #member .text-blue-100.text-sm, #member .text-green-100.text-sm');
+            memberCards.forEach(card => {
+                if (card.textContent.includes('Ahmad Wijaya')) {
+                    card.textContent = profileData.fullName;
+                }
+            });
+            
+            // Update QRIS info
+            const qrisUserNameElement = document.getElementById('qrisUserName');
+            if (qrisUserNameElement) {
+                qrisUserNameElement.textContent = profileData.fullName;
+            }
+            
+            // Update barcode info (will be updated when barcode is shown)
+            window.currentUserProfile = profileData;
+            
+            // Update bill payment default name
+            const billNameElement = document.getElementById('billName');
+            if (billNameElement) {
+                billNameElement.textContent = profileData.fullName;
+            }
+            
+            // Update profile initials in avatars
+            updateProfileInitials(profileData.firstName, profileData.lastName);
+        }
+
+        function updateProfileInitials(firstName, lastName) {
+            const initials = `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
+            
+            // Update header avatar
+            const headerAvatar = document.querySelector('header .text-blue-600');
+            if (headerAvatar) {
+                headerAvatar.textContent = initials;
+            }
+            
+            // Update profile page avatar
+            const profileAvatar = document.querySelector('#profile .text-white.font-bold.text-3xl');
+            if (profileAvatar) {
+                profileAvatar.textContent = initials;
+            }
+            
+            // Update placeholder images alt text and fallback
+            const placeholderImages = document.querySelectorAll('img[alt*="AW"], img[src*="text=AW"]');
+            placeholderImages.forEach(img => {
+                img.alt = img.alt.replace('AW', initials);
+                if (img.src.includes('text=AW')) {
+                    img.src = img.src.replace('text=AW', `text=${initials}`);
+                }
+            });
+        }
+
+        function changePassword() {
+            showModal('Ubah Password', `
+                <form onsubmit="processChangePassword(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Password Lama</label>
+                        <input type="password" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Password Baru</label>
+                        <input type="password" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Konfirmasi Password Baru</label>
+                        <input type="password" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                    </div>
+                    <div class="flex space-x-4">
+                        <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
+                            Ubah Password
+                        </button>
+                        <button type="button" onclick="closeModal()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 font-semibold py-2 px-4 rounded-lg transition-colors">
+                            Batal
+                        </button>
+                    </div>
+                </form>
+            `);
+        }
+
+        function processChangePassword(event) {
+            event.preventDefault();
+            closeModal();
+            showModal('Password Berhasil Diubah', 'Password Anda telah berhasil diubah. Gunakan password baru untuk login selanjutnya.');
+        }
+
+        function toggle2FA() {
+            showModal('Autentikasi Dua Faktor', `
+                <p class="mb-4">Autentikasi dua faktor saat ini aktif. Anda akan menerima kode verifikasi via SMS untuk setiap login.</p>
+                <div class="flex space-x-4">
+                    <button onclick="disable2FA()" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
+                        Nonaktifkan
+                    </button>
+                    <button onclick="closeModal()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 font-semibold py-2 px-4 rounded-lg transition-colors">
+                        Tutup
+                    </button>
+                </div>
+            `);
+        }
+
+        function disable2FA() {
+            closeModal();
+            showModal('2FA Dinonaktifkan', 'Autentikasi dua faktor telah dinonaktifkan. Anda dapat mengaktifkannya kembali kapan saja.');
+        }
+
+        function showLoginHistory() {
+            showModal('Riwayat Login', `
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center p-3 bg-gray-50 rounded">
+                        <div>
+                            <p class="font-medium">Login Saat Ini</p>
+                            <p class="text-sm text-gray-600">Chrome - Windows</p>
+                        </div>
+                        <p class="text-sm text-gray-500">15 Des 2024, 14:30</p>
+                    </div>
+                    <div class="flex justify-between items-center p-3 bg-gray-50 rounded">
+                        <div>
+                            <p class="font-medium">Login Sebelumnya</p>
+                            <p class="text-sm text-gray-600">Mobile App - Android</p>
+                        </div>
+                        <p class="text-sm text-gray-500">14 Des 2024, 09:15</p>
+                    </div>
+                    <div class="flex justify-between items-center p-3 bg-gray-50 rounded">
+                        <div>
+                            <p class="font-medium">Login</p>
+                            <p class="text-sm text-gray-600">Safari - iPhone</p>
+                        </div>
+                        <p class="text-sm text-gray-500">13 Des 2024, 20:45</p>
+                    </div>
+                </div>
+                <button onclick="closeModal()" class="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
+                    Tutup
+                </button>
+            `);
+        }
+
+        // Quick action functions
+        function showTopUp() {
+            showSection('bills');
+            // Update navigation
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('border-blue-500', 'text-blue-600');
+                btn.classList.add('border-transparent');
+            });
+            document.querySelector('[onclick="showSection(\'bills\')"]').classList.add('border-blue-500', 'text-blue-600');
+        }
+
+        // E-Wallet functions
+        function selectEwalletAmount(amount) {
+            document.getElementById('customEwalletAmount').value = amount;
+            
+            // Update button styles
+            document.querySelectorAll('.ewallet-amount-btn').forEach(btn => {
+                btn.classList.remove('bg-purple-500', 'text-white', 'border-purple-500');
+                btn.classList.add('border-gray-300');
+            });
+            
+            event.target.classList.add('bg-purple-500', 'text-white', 'border-purple-500');
+            event.target.classList.remove('border-gray-300');
+        }
+
+        function processEwalletTopup(event) {
+            event.preventDefault();
+            const provider = document.getElementById('ewalletProvider').value;
+            const account = document.getElementById('ewalletAccount').value;
+            const amount = parseInt(document.getElementById('customEwalletAmount').value);
+            
+            if (!account || !amount) {
+                showModal('Error', 'Lengkapi semua field terlebih dahulu');
+                return;
+            }
+            
+            if (amount < 10000) {
+                showModal('Error', 'Minimum top up e-wallet adalah Rp 10.000');
+                return;
+            }
+            
+            const totalAmount = amount + 1500; // Include admin fee
+            
+            // Check if sufficient balance
+            if (accountBalances.main < totalAmount) {
+                showModal('Saldo Tidak Cukup', `Saldo Anda tidak mencukupi untuk top up sebesar ${formatCurrency(amount)} + biaya admin Rp 1.500`);
+                return;
+            }
+            
+            // Deduct from main account
+            const newBalance = accountBalances.main - totalAmount;
+            animateBalanceUpdate('main', newBalance);
+            
+            const providerNames = {
+                gopay: 'GoPay',
+                ovo: 'OVO',
+                dana: 'DANA',
+                shopeepay: 'ShopeePay',
+                linkaja: 'LinkAja',
+                jenius: 'Jenius Pay',
+                sakuku: 'SakuKu BCA'
+            };
+            
+            const newTransaction = {
+                id: transactions.length + 1,
+                type: 'topup',
+                description: `Top Up ${providerNames[provider]} - ${account}`,
+                amount: -totalAmount,
+                date: new Date().toISOString(),
+                status: 'success'
+            };
+            
+            transactions.unshift(newTransaction);
+            loadRecentTransactions();
+            loadTransactionHistory();
+            saveToLocalStorage();
+            
+            showSuccessModal('Top Up E-Wallet Berhasil', `Top up ${providerNames[provider]} sebesar ${formatCurrency(amount)} ke ${account} telah berhasil diproses. Saldo Anda telah dikurangi ${formatCurrency(totalAmount)} (termasuk biaya admin).`);
+            event.target.reset();
+        }
+
+        // QRIS functions
+        function scanQRIS() {
+            showModal('Scan QRIS', `
+                <div class="text-center">
+                    <div class="w-64 h-64 mx-auto mb-4 bg-gray-100 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300">
+                        <div class="text-center">
+                            <svg class="w-16 h-16 text-gray-400 mx-auto mb-2 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <p class="text-gray-500 text-sm">Scanning...</p>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-4">Arahkan kamera ke QRIS code</p>
+                    <button onclick="simulateQRISFound()" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors mr-2">
+                        Demo: QRIS Ditemukan
+                    </button>
+                    <button onclick="closeModal()" class="bg-gray-600 hover:bg-gray-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
+                        Batal
+                    </button>
+                </div>
+            `);
+        }
+
+        function simulateQRISFound() {
+            closeModal();
+            showModal('QRIS Ditemukan', `
+                <div class="space-y-4">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </div>
+                        <h3 class="font-semibold text-lg mb-2">Merchant: Warung Makan Sederhana</h3>
+                        <p class="text-gray-600">Jl. Sudirman No. 123, Jakarta</p>
+                    </div>
+                    <form onsubmit="processQRISFromScan(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Jumlah Pembayaran</label>
+                            <input type="number" id="scannedQRISAmount" placeholder="Masukkan jumlah" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                        </div>
+                        <div class="flex space-x-4">
+                            <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
+                                Bayar
+                            </button>
+                            <button type="button" onclick="closeModal()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 font-semibold py-2 px-4 rounded-lg transition-colors">
+                                Batal
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `);
+        }
+
+        function processQRISFromScan(event) {
+            event.preventDefault();
+            const amount = parseInt(document.getElementById('scannedQRISAmount').value);
+            processQRISPaymentInternal(amount, 'Warung Makan Sederhana');
+        }
+
+        function processQRISPayment(event) {
+            event.preventDefault();
+            const qrisCode = document.getElementById('qrisCode').value;
+            const amount = parseInt(document.getElementById('qrisAmount').value);
+            
+            if (!qrisCode || !amount) {
+                showModal('Error', 'Lengkapi semua field terlebih dahulu');
+                return;
+            }
+            
+            processQRISPaymentInternal(amount, 'Merchant QRIS');
+        }
+
+        function processQRISPaymentInternal(amount, merchantName) {
+            if (amount < 1000) {
+                showModal('Error', 'Minimum pembayaran QRIS adalah Rp 1.000');
+                return;
+            }
+            
+            // Check if sufficient balance
+            if (accountBalances.main < amount) {
+                showModal('Saldo Tidak Cukup', `Saldo Anda tidak mencukupi untuk pembayaran sebesar ${formatCurrency(amount)}`);
+                return;
+            }
+            
+            // Deduct from main account
+            const newBalance = accountBalances.main - amount;
+            animateBalanceUpdate('main', newBalance);
+            
+            const newTransaction = {
+                id: transactions.length + 1,
+                type: 'purchase',
+                description: `Bayar QRIS - ${merchantName}`,
+                amount: -amount,
+                date: new Date().toISOString(),
+                status: 'success'
+            };
+            
+            transactions.unshift(newTransaction);
+            loadRecentTransactions();
+            loadTransactionHistory();
+            saveToLocalStorage();
+            
+            closeModal();
+            showSuccessModal('Pembayaran QRIS Berhasil', `Pembayaran sebesar ${formatCurrency(amount)} ke ${merchantName} telah berhasil diproses.`);
+            
+            // Reset forms
+            const qrisForm = document.querySelector('#qris form');
+            if (qrisForm) qrisForm.reset();
+        }
+
+        function shareQR() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'QR Code SecureBank',
+                    text: 'Scan QR Code ini untuk transfer ke rekening saya',
+                    url: window.location.href
+                });
+            } else {
+                showModal('Bagikan QR Code', `
+                    <div class="text-center">
+                        <p class="mb-4">Salin link berikut untuk membagikan QR Code:</p>
+                        <input type="text" value="${window.location.href}#qr-ahmad-wijaya" class="w-full p-2 border border-gray-300 rounded mb-4" readonly onclick="this.select()">
+                        <button onclick="copyToClipboard('${window.location.href}#qr-ahmad-wijaya')" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors mr-2">
+                            📋 Salin Link
+                        </button>
+                        <button onclick="closeModal()" class="bg-gray-300 hover:bg-gray-400 text-gray-700 font-semibold py-2 px-4 rounded-lg transition-colors">
+                            Tutup
+                        </button>
+                    </div>
+                `);
+            }
+        }
+
+        function downloadQR() {
+            // Create a canvas to draw the QR code
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 300;
+            canvas.height = 350;
+            
+            // White background
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw QR pattern (simplified)
+            ctx.fillStyle = '#000000';
+            const qrSize = 200;
+            const startX = 50;
+            const startY = 30;
+            
+            // Draw some QR pattern blocks
+            for (let i = 0; i < 20; i++) {
+                for (let j = 0; j < 20; j++) {
+                    if ((i + j) % 3 === 0 || (i * j) % 7 === 0) {
+                        ctx.fillRect(startX + i * 10, startY + j * 10, 8, 8);
+                    }
+                }
+            }
+            
+            // Add text
+            ctx.fillStyle = '#333333';
+            ctx.font = '14px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Ahmad Wijaya - SecureBank', canvas.width / 2, 260);
+            ctx.fillText('1234-5678-9012', canvas.width / 2, 280);
+            
+            // Download
+            const link = document.createElement('a');
+            link.download = 'qr-code-securebank.png';
+            link.href = canvas.toDataURL();
+            link.click();
+            
+            showModal('Download Berhasil', 'QR Code telah berhasil didownload ke perangkat Anda.');
+        }
+
+        // Member functions
+        function selectMemberAmount(amount) {
+            document.getElementById('customMemberAmount').value = amount;
+            updateMemberInfo();
+            
+            // Update button styles
+            document.querySelectorAll('.member-amount-btn').forEach(btn => {
+                btn.classList.remove('bg-pink-500', 'text-white', 'border-pink-500');
+                btn.classList.add('border-gray-300');
+            });
+            
+            event.target.classList.add('bg-pink-500', 'text-white', 'border-pink-500');
+            event.target.classList.remove('border-gray-300');
+        }
+
+        function updateMemberInfo() {
+            const merchant = document.getElementById('memberMerchant').value;
+            const amount = parseInt(document.getElementById('customMemberAmount').value) || 0;
+            
+            if (merchant && amount > 0) {
+                const merchantNames = {
+                    alfamart: 'Alfamart',
+                    indomaret: 'Indomaret',
+                    hypermart: 'Hypermart',
+                    carrefour: 'Carrefour',
+                    lottemart: 'Lotte Mart',
+                    ranch_market: 'Ranch Market',
+                    farmers_market: 'Farmers Market'
+                };
+                
+                const adminFee = 2500;
+                const total = amount + adminFee;
+                
+                document.getElementById('merchantName').textContent = merchantNames[merchant];
+                document.getElementById('memberTotal').textContent = formatCurrency(total);
+                document.getElementById('memberInfo').classList.remove('hidden');
+            } else {
+                document.getElementById('memberInfo').classList.add('hidden');
+            }
+        }
+
+        function processMemberPayment(event) {
+            event.preventDefault();
+            const merchant = document.getElementById('memberMerchant').value;
+            const memberNumber = document.getElementById('memberNumber').value;
+            const amount = parseInt(document.getElementById('customMemberAmount').value);
+            
+            if (!merchant || !memberNumber || !amount) {
+                showModal('Error', 'Lengkapi semua field terlebih dahulu');
+                return;
+            }
+            
+            if (amount < 10000) {
+                showModal('Error', 'Minimum top up member adalah Rp 10.000');
+                return;
+            }
+            
+            const adminFee = 2500;
+            const totalAmount = amount + adminFee;
+            
+            // Check if sufficient balance
+            if (accountBalances.main < totalAmount) {
+                showModal('Saldo Tidak Cukup', `Saldo Anda tidak mencukupi untuk top up sebesar ${formatCurrency(amount)} + biaya admin Rp 2.500`);
+                return;
+            }
+            
+            // Deduct from main account
+            const newBalance = accountBalances.main - totalAmount;
+            animateBalanceUpdate('main', newBalance);
+            
+            const merchantNames = {
+                alfamart: 'Alfamart',
+                indomaret: 'Indomaret',
+                hypermart: 'Hypermart',
+                carrefour: 'Carrefour',
+                lottemart: 'Lotte Mart',
+                ranch_market: 'Ranch Market',
+                farmers_market: 'Farmers Market'
+            };
+            
+            const newTransaction = {
+                id: transactions.length + 1,
+                type: 'topup',
+                description: `Top Up ${merchantNames[merchant]} - ${memberNumber}`,
+                amount: -totalAmount,
+                date: new Date().toISOString(),
+                status: 'success'
+            };
+            
+            transactions.unshift(newTransaction);
+            loadRecentTransactions();
+            loadTransactionHistory();
+            saveToLocalStorage();
+            
+            showSuccessModal('Top Up Member Berhasil', `Top up ${merchantNames[merchant]} sebesar ${formatCurrency(amount)} untuk kartu ${memberNumber} telah berhasil diproses. Saldo Anda telah dikurangi ${formatCurrency(totalAmount)} (termasuk biaya admin).`);
+            event.target.reset();
+            document.getElementById('memberInfo').classList.add('hidden');
+        }
+
+        // Barcode function
+        function showBarcode() {
+            // Get current user profile or use defaults
+            const currentProfile = window.currentUserProfile || {
+                fullName: document.getElementById('userName').textContent || 'Ahmad Wijaya'
+            };
+            
+            showModal('Barcode Pembayaran', `
+                <div class="text-center">
+                    <div class="w-64 h-32 mx-auto mb-4 bg-white border-2 border-gray-200 rounded-lg flex items-center justify-center">
+                        <svg class="w-full h-full p-4" viewBox="0 0 200 50">
+                            <!-- Barcode pattern -->
+                            <rect x="10" y="5" width="2" height="40" fill="#000"/>
+                            <rect x="15" y="5" width="1" height="40" fill="#000"/>
+                            <rect x="18" y="5" width="3" height="40" fill="#000"/>
+                            <rect x="23" y="5" width="1" height="40" fill="#000"/>
+                            <rect x="26" y="5" width="2" height="40" fill="#000"/>
+                            <rect x="30" y="5" width="1" height="40" fill="#000"/>
+                            <rect x="33" y="5" width="4" height="40" fill="#000"/>
+                            <rect x="39" y="5" width="1" height="40" fill="#000"/>
+                            <rect x="42" y="5" width="2" height="40" fill="#000"/>
+                            <rect x="46" y="5" width="1" height="40" fill="#000"/>
+                            <rect x="49" y="5" width="3" height="40" fill="#000"/>
+                            <rect x="54" y="5" width="2" height="40" fill="#000"/>
+                            <rect x="58" y="5" width="1" height="40" fill="#000"/>
+                            <rect x="61" y="5" width="2" height="40" fill="#000"/>
+                            <rect x="65" y="5" width="3" height="40" fill="#000"/>
+                            <rect x="70" y="5" width="1" height="40" fill="#000"/>
+                            <rect x="73" y="5" width="2" height="40" fill="#000"/>
+                            <rect x="77" y="5" width="1" height="40" fill="#000"/>
+                            <rect x="80" y="5" width="4" height="40" fill="#000"/>
+                            <rect x="86" y="5" width="1" height="40" fill="#000"/>
+                            <rect x="89" y="5" width="2" height="40" fill="#000"/>
+                            <rect x="93" y="5" width="3" height="40" fill="#000"/>
+                            <rect x="98" y="5" width="1" height="40" fill="#000"/>
+                            <rect x="101" y="5" width="2" height="40" fill="#000"/>
+                            <rect x="105" y="5" width="1" height="40" fill="#000"/>
+                            <rect x="108" y="5" width="3" height="40" fill="#000"/>
+                            <rect x="113" y="5" width="2" height="40" fill="#000"/>
+                            <rect x="117" y="5" width="1" height="40" fill="#000"/>
+                            <rect x="120" y="5" width="4" height="40" fill="#000"/>
+                            <rect x="126" y="5" width="1" height="40" fill="#000"/>
+                            <rect x="129" y="5" width="2" height="40" fill="#000"/>
+                            <rect x="133" y="5" width="1" height="40" fill="#000"/>
+                            <rect x="136" y="5" width="3" height="40" fill="#000"/>
+                            <rect x="141" y="5" width="2" height="40" fill="#000"/>
+                            <rect x="145" y="5" width="1" height="40" fill="#000"/>
+                            <rect x="148" y="5" width="2" height="40" fill="#000"/>
+                            <rect x="152" y="5" width="3" height="40" fill="#000"/>
+                            <rect x="157" y="5" width="1" height="40" fill="#000"/>
+                            <rect x="160" y="5" width="2" height="40" fill="#000"/>
+                            <rect x="164" y="5" width="1" height="40" fill="#000"/>
+                            <rect x="167" y="5" width="4" height="40" fill="#000"/>
+                            <rect x="173" y="5" width="1" height="40" fill="#000"/>
+                            <rect x="176" y="5" width="2" height="40" fill="#000"/>
+                            <rect x="180" y="5" width="3" height="40" fill="#000"/>
+                            <rect x="185" y="5" width="2" height="40" fill="#000"/>
+                        </svg>
+                    </div>
+                    <p class="font-mono text-lg mb-2">1234567890123</p>
+                    <p class="text-sm text-gray-600 mb-4">Scan barcode ini untuk pembayaran</p>
+                    <div class="space-y-2 text-sm mb-4">
+                        <p><strong>Nama:</strong> ${currentProfile.fullName}</p>
+                        <p><strong>Bank:</strong> SecureBank</p>
+                        <p><strong>ID:</strong> SB001234567</p>
+                    </div>
+                    <button onclick="closeModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors">
+                        Tutup
+                    </button>
+                </div>
+            `);
+        }
+
+        // Helper function for copying to clipboard
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showModal('Berhasil', 'Link telah disalin ke clipboard!');
+            }).catch(() => {
+                showModal('Error', 'Gagal menyalin link. Silakan salin manual.');
+            });
+        }
+
+        // Modal functions
+        function showModal(title, content) {
+            document.getElementById('modalContent').innerHTML = `
+                <h3 class="text-lg font-semibold mb-4">${title}</h3>
+                <div>${content}</div>
+            `;
+            document.getElementById('modal').classList.remove('hidden');
+            document.getElementById('modal').classList.add('flex');
+        }
+
+        function showSuccessModal(title, content) {
+            document.getElementById('modalContent').innerHTML = `
+                <div class="text-center">
+                    <div class="success-checkmark w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-4 text-green-600">${title}</h3>
+                    <p class="text-gray-600 mb-6">${content}</p>
+                    <button onclick="closeModal()" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors">
+                        Tutup
+                    </button>
+                </div>
+            `;
+            document.getElementById('modal').classList.remove('hidden');
+            document.getElementById('modal').classList.add('flex');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.add('hidden');
+            document.getElementById('modal').classList.remove('flex');
+        }
+
+        // Local Storage functions
+        function saveToLocalStorage() {
+            // Get current profile data from form or defaults
+            const firstNameInput = document.querySelector('#profile input[type="text"]');
+            const lastNameInput = document.querySelectorAll('#profile input[type="text"]')[1];
+            const emailInput = document.querySelector('#profile input[type="email"]');
+            const phoneInput = document.querySelector('#profile input[type="tel"]');
+            const addressInput = document.querySelector('#profile textarea');
+            const jobInput = document.querySelectorAll('#profile input[type="text"]')[2];
+            const birthDateInput = document.querySelector('#profile input[type="date"]');
+            
+            const data = {
+                accountBalances,
+                transactions,
+                userProfile: {
+                    name: firstNameInput?.value || 'Ahmad',
+                    lastName: lastNameInput?.value || 'Wijaya',
+                    email: emailInput?.value || 'ahmad.wijaya@email.com',
+                    phone: phoneInput?.value || '081234567890',
+                    address: addressInput?.value || 'Jl. Sudirman No. 123, Jakarta Pusat, DKI Jakarta 10220',
+                    job: jobInput?.value || 'Software Engineer',
+                    birthDate: birthDateInput?.value || '1985-05-15',
+                    profileImage: document.getElementById('profileImage')?.src || ''
+                }
+            };
+            localStorage.setItem('secureBankData', JSON.stringify(data));
+        }
+
+        function loadFromLocalStorage() {
+            const savedData = localStorage.getItem('secureBankData');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                
+                // Load balances
+                if (data.accountBalances) {
+                    accountBalances = data.accountBalances;
+                    updateBalanceDisplay();
+                }
+                
+                // Load transactions
+                if (data.transactions) {
+                    transactions = data.transactions;
+                    loadRecentTransactions();
+                    loadTransactionHistory();
+                }
+                
+                // Load user profile
+                if (data.userProfile) {
+                    if (data.userProfile.profileImage) {
+                        updateProfileImages(data.userProfile.profileImage);
+                    }
+                    
+                    // Update user name in header
+                    const userName = `${data.userProfile.name} ${data.userProfile.lastName}`;
+                    document.getElementById('userName').textContent = userName;
+                    
+                    // Update all profile displays immediately
+                    updateAllProfileDisplays({
+                        firstName: data.userProfile.name,
+                        lastName: data.userProfile.lastName,
+                        fullName: userName,
+                        email: data.userProfile.email,
+                        phone: data.userProfile.phone,
+                        address: data.userProfile.address || 'Jl. Sudirman No. 123, Jakarta Pusat, DKI Jakarta 10220',
+                        job: data.userProfile.job || 'Software Engineer',
+                        birthDate: data.userProfile.birthDate || '1985-05-15'
+                    });
+                    
+                    // Update profile form fields when profile section is loaded
+                    setTimeout(() => {
+                        const firstNameInput = document.querySelector('#profile input[type="text"]');
+                        const lastNameInput = document.querySelectorAll('#profile input[type="text"]')[1];
+                        const emailInput = document.querySelector('#profile input[type="email"]');
+                        const phoneInput = document.querySelector('#profile input[type="tel"]');
+                        const addressInput = document.querySelector('#profile textarea');
+                        const jobInput = document.querySelectorAll('#profile input[type="text"]')[2];
+                        const birthDateInput = document.querySelector('#profile input[type="date"]');
+                        
+                        if (firstNameInput) firstNameInput.value = data.userProfile.name;
+                        if (lastNameInput) lastNameInput.value = data.userProfile.lastName;
+                        if (emailInput) emailInput.value = data.userProfile.email;
+                        if (phoneInput) phoneInput.value = data.userProfile.phone;
+                        if (addressInput) addressInput.value = data.userProfile.address || 'Jl. Sudirman No. 123, Jakarta Pusat, DKI Jakarta 10220';
+                        if (jobInput) jobInput.value = data.userProfile.job || 'Software Engineer';
+                        if (birthDateInput) birthDateInput.value = data.userProfile.birthDate || '1985-05-15';
+                    }, 500);
+                }
+            }
+        }
+
+        function updateProfileImages(imageSrc) {
+            // Update main profile image
+            const profileImg = document.getElementById('profileImage');
+            if (profileImg) {
+                profileImg.src = imageSrc;
+                profileImg.style.display = 'block';
+                profileImg.nextElementSibling.style.display = 'none';
+            }
+            
+            // Update header profile image
+            const headerImg = document.querySelector('header img[alt="Profile"]');
+            if (headerImg) {
+                headerImg.src = imageSrc;
+                headerImg.style.display = 'block';
+                headerImg.nextElementSibling.style.display = 'none';
+            }
+        }
+
+        // Profile functions
+        function changeProfilePicture() {
+            showModal('Ubah Foto Profil', `
+                <div class="text-center">
+                    <p class="mb-4">Pilih foto profil baru:</p>
+                    <div class="mb-4">
+                        <input type="file" id="profileFileInput" accept="image/*" class="hidden" onchange="handleProfileImageUpload(event)">
+                        <button onclick="document.getElementById('profileFileInput').click()" class="w-full bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium py-8 px-4 rounded-lg border-2 border-dashed border-blue-300 transition-colors">
+                            <svg class="w-8 h-8 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                            </svg>
+                            Klik untuk memilih foto
+                            <p class="text-sm text-gray-500 mt-1">JPG, PNG, GIF (Max 5MB)</p>
+                        </button>
+                    </div>
+                    <div id="imagePreview" class="hidden mb-4">
+                        <img id="previewImg" class="w-32 h-32 rounded-full mx-auto object-cover border-4 border-blue-200">
+                    </div>
+                    <div class="flex space-x-4">
+                        <button id="updateProfileBtn" onclick="confirmProfileUpdate()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors disabled:bg-gray-400" disabled>
+                            Perbarui
+                        </button>
+                        <button onclick="closeModal()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 font-semibold py-2 px-4 rounded-lg transition-colors">
+                            Batal
+                        </button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function handleProfileImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            // Validate file size (5MB max)
+            if (file.size > 5 * 1024 * 1024) {
+                showModal('Error', 'Ukuran file terlalu besar. Maksimal 5MB.');
+                return;
+            }
+            
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                showModal('Error', 'File harus berupa gambar (JPG, PNG, GIF).');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imagePreview = document.getElementById('imagePreview');
+                const previewImg = document.getElementById('previewImg');
+                const updateBtn = document.getElementById('updateProfileBtn');
+                
+                previewImg.src = e.target.result;
+                imagePreview.classList.remove('hidden');
+                updateBtn.disabled = false;
+                updateBtn.classList.remove('disabled:bg-gray-400');
+                
+                // Store the image data temporarily
+                window.tempProfileImage = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function confirmProfileUpdate() {
+            if (window.tempProfileImage) {
+                updateProfileImages(window.tempProfileImage);
+                saveToLocalStorage();
+                closeModal();
+                showSuccessModal('Foto Profil Diperbarui', 'Foto profil Anda telah berhasil diperbarui dan disimpan.');
+                delete window.tempProfileImage;
+            }
+        }
+
+        // Logout function
+        function logout() {
+            showModal('Konfirmasi Logout', `
+                <p class="mb-4">Apakah Anda yakin ingin keluar dari internet banking?</p>
+                <div class="flex space-x-4">
+                    <button onclick="confirmLogout()" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
+                        Ya, Keluar
+                    </button>
+                    <button onclick="closeModal()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 font-semibold py-2 px-4 rounded-lg transition-colors">
+                        Batal
+                    </button>
+                </div>
+            `);
+        }
+
+        function confirmLogout() {
+            isLoggedIn = false;
+            closeModal();
+            showLoginPage();
+            // Reset login form
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('loginBtnText').textContent = 'Masuk';
+            document.getElementById('loginSpinner').classList.add('hidden');
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9748222f5223b573',t:'MTc1NjA5MzkxNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
